@@ -3,6 +3,8 @@
 #include <ostream>
 #include <string>
 
+#include "parser/text.h"
+
 namespace vibe {
 
 std::string_view toString(NodeKind kind) {
@@ -43,6 +45,11 @@ std::string_view toString(NodeKind kind) {
         case NodeKind::FieldValue:    return "FieldValue";
         case NodeKind::MapLiteral:    return "MapLiteral";
         case NodeKind::MapEntry:      return "MapEntry";
+        case NodeKind::Spawn:         return "Spawn";
+        case NodeKind::Await:         return "Await";
+        case NodeKind::Ask:           return "Ask";
+        case NodeKind::Prompt:        return "Prompt";
+        case NodeKind::Text:          return "Text";
     }
     return "?";
 }
@@ -51,6 +58,14 @@ namespace {
 
 void printLabel(std::ostream& out, const Node& node) {
     out << toString(node.kind);
+    if (node.kind == NodeKind::Text) {
+        // Границы промпта остаются в token, в дампе видна только текстовая часть.
+        const std::string_view part = node.token.lexeme;
+        const auto suffix = part.ends_with("${") ? 2u : 1u;
+        const auto text = part.size() > suffix ? part.substr(1, part.size() - 1 - suffix) : part;
+        out << "(\"" << parser_detail::singleLine(text, true) << "\")";
+        return;
+    }
     // Ключевые слова вроде if и return уже видны в имени узла.
     if (node.token.lexeme.empty()) return;
     if (node.token.type == TokenType::Keyword && node.kind != NodeKind::TypeRef &&
@@ -59,15 +74,7 @@ void printLabel(std::ostream& out, const Node& node) {
     }
     out << '(';
     if (node.postfix) out << "postfix ";
-    for (char c : node.token.lexeme) {
-        switch (c) {
-            case '\n': out << "\\n"; break;
-            case '\r': out << "\\r"; break;
-            case '\t': out << "\\t"; break;
-            default:   out << c; break;
-        }
-    }
-    out << ')';
+    out << parser_detail::singleLine(node.token.lexeme) << ')';
 }
 
 }  // namespace

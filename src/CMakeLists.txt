@@ -12,6 +12,7 @@ add_library(vibe_lexer
 target_link_libraries(vibe_lexer PUBLIC vibe_common PRIVATE vibe_warnings)
 
 add_library(vibe_parser
+    parser/agents.cpp
     parser/ast.cpp
     parser/expressions.cpp
     parser/parser.cpp

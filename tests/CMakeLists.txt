@@ -19,6 +19,7 @@ add_executable(vibe_tests
     lexer/lexer_test.cpp
     lexer/lexer_text_test.cpp
     lexer/token_test.cpp
+    parser/agent_expressions_test.cpp
     parser/ast_test.cpp
     parser/expressions_test.cpp
     parser/program_test.cpp

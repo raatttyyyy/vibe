@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <utility>
 
+#include "parser/text.h"
+
 namespace vibe {
 
 std::unique_ptr<Node> parse(const std::vector<Token>& tokens, DiagnosticSink& diags) {
@@ -56,14 +58,7 @@ Tree Parser::error(std::string_view code, std::string expectation) {
     } else if (peek().type == EndOfFile) {
         expectation += ", встретился конец файла";
     } else {
-        expectation += ", встретилось '";
-        for (char c : peek().lexeme) {
-            if (c == '\n') expectation += "\\n";
-            else if (c == '\r') expectation += "\\r";
-            else if (c == '\t') expectation += "\\t";
-            else expectation += c;
-        }
-        expectation += '\'';
+        expectation += ", встретилось '" + singleLine(peek().lexeme) + "'";
     }
     diags_.report(Diagnostic{
         .severity = Severity::Error,

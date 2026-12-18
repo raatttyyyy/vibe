@@ -57,8 +57,10 @@ Tree Parser::parseMul() {
 }
 
 Tree Parser::parseUnary() {
-    if (at(Operator, "-") || at(Operator, "!") || at(Operator, "++") || at(Operator, "--")) {
-        auto node = takeNode(NodeKind::Unary);
+    if (at(Keyword, "spawn")) return parseSpawn();
+    const bool awaiting = at(Keyword, "await");
+    if (awaiting || at(Operator, "-") || at(Operator, "!") || at(Operator, "++") || at(Operator, "--")) {
+        auto node = takeNode(awaiting ? NodeKind::Await : NodeKind::Unary);
         if (!append(*node, parseUnary())) return nullptr;
         return finish(std::move(node));
     }
@@ -106,6 +108,7 @@ bool Parser::parseArguments(Node& parent) {
 }
 
 Tree Parser::parsePrimary() {
+    if (at(Keyword, "ask")) return parseAsk();
     if (peek().type == Literal) {
         switch (peek().literal) {
             case LiteralKind::Int:
@@ -113,6 +116,8 @@ Tree Parser::parsePrimary() {
             case LiteralKind::Char:
             case LiteralKind::String:
                 return takeNode(NodeKind::Literal);
+            case LiteralKind::Prompt:
+                return parsePrompt();
             default:
                 break;
         }

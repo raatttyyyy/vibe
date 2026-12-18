@@ -87,6 +87,11 @@ private:
     bool parseFieldValues(Node& literal);
     bool parseMapEntries(Node& literal);
 
+    // Агентные конструкции (§6).
+    Tree parseSpawn();
+    Tree parseAsk();
+    Tree parsePrompt();
+
     using Rule = Tree (Parser::*)();
     bool parseOptional(Node& parent, Rule rule, std::string_view delimiter);
     Tree parseLeft(Rule operand, std::initializer_list<std::string_view> ops,
