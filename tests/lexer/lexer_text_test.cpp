@@ -101,7 +101,9 @@ TEST(LexStrings, Plain) {
 
 TEST(LexStrings, Escapes) {
     const auto result = lex(R"("a\"b" "\\" "\n\r\t" "'")");
-    EXPECT_EQ(dump(result.tokens), R"(STRING("a\"b") STRING("\\") STRING("\n\r\t") STRING("'") EOF)");
+    // MSVC искажает escape-последовательности при строкизации аргументов EXPECT_EQ.
+    constexpr auto expected = R"(STRING("a\"b") STRING("\\") STRING("\n\r\t") STRING("'") EOF)";
+    EXPECT_EQ(dump(result.tokens), expected);
     EXPECT_FALSE(result.diags.hasErrors());
 }
 
@@ -145,14 +147,16 @@ TEST(LexStrings, BackslashBeforeLineBreak) {
 
 TEST(LexStrings, InvalidEscape) {
     const auto result = lex(R"("a\qb" "\'")");
-    EXPECT_EQ(dump(result.tokens), R"(UNKNOWN("a\qb") UNKNOWN("\'") EOF)");
+    constexpr auto expected = R"(UNKNOWN("a\qb") UNKNOWN("\'") EOF)";
+    EXPECT_EQ(dump(result.tokens), expected);
     ASSERT_EQ(codes(result.diags), (Codes{"LEX007", "LEX007"}));
     EXPECT_EQ(result.diags.all()[0].message,
               R"(недопустимая escape-последовательность '\q': ожидалось \n, \r, \t, \\ или \")");
 }
 
 TEST(LexStrings, OneMessagePerUnknownToken) {
-    EXPECT_EQ(codes(R"("\q\w\e")"), Codes{"LEX007"});
+    constexpr auto source = R"("\q\w\e")";
+    EXPECT_EQ(codes(source), Codes{"LEX007"});
     EXPECT_EQ(codes("\"\\q"), Codes{"LEX004"});
 }
 
