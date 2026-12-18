@@ -2,10 +2,37 @@
 
 #include <ostream>
 #include <string>
+#include <utility>
 
 #include "parser/text.h"
 
 namespace vibe {
+
+Node::~Node() {
+    // Цепочка a+b+c+... растёт без рекурсии при разборе. Освобождаем её тоже
+    // без рекурсии по высоте дерева и без выделения памяти в деструкторе.
+    while (!children.empty()) {
+        auto node = std::move(children.back());
+        children.pop_back();
+        std::unique_ptr<Node> parent;
+        while (node || parent) {
+            if (node && !node->children.empty()) {
+                // На время спуска кладём ссылку вверх в освободившуюся ячейку.
+                auto child = std::move(node->children.back());
+                node->children.back() = std::move(parent);
+                parent = std::move(node);
+                node = std::move(child);
+            } else {
+                // Удаляется только лист (или nullptr). Восстанавливаем путь к родителю.
+                node = std::move(parent);
+                if (node) {
+                    parent = std::move(node->children.back());
+                    node->children.pop_back();
+                }
+            }
+        }
+    }
+}
 
 std::string_view toString(NodeKind kind) {
     switch (kind) {

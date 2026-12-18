@@ -24,6 +24,8 @@ Tree Parser::parseExpr() {
 }
 
 Tree Parser::parseAssign() {
+    const Nesting level(nesting_);
+    if (nesting_ > kMaxNesting) return nestingError();
     auto left = parseOr();
     if (!left || !at(Operator, "=")) return left;
     auto node = wrap(NodeKind::Assign, std::move(left));
@@ -60,6 +62,8 @@ Tree Parser::parseUnary() {
     if (at(Keyword, "spawn")) return parseSpawn();
     const bool awaiting = at(Keyword, "await");
     if (awaiting || at(Operator, "-") || at(Operator, "!") || at(Operator, "++") || at(Operator, "--")) {
+        const Nesting level(nesting_);
+        if (nesting_ > kMaxNesting) return nestingError();
         auto node = takeNode(awaiting ? NodeKind::Await : NodeKind::Unary);
         if (!append(*node, parseUnary())) return nullptr;
         return finish(std::move(node));

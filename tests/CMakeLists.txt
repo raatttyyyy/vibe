@@ -22,6 +22,7 @@ add_executable(vibe_tests
     parser/agent_expressions_test.cpp
     parser/agents_test.cpp
     parser/ast_test.cpp
+    parser/depth_test.cpp
     parser/expressions_test.cpp
     parser/program_test.cpp
     parser/statements_test.cpp

@@ -24,6 +24,8 @@ enum class NodeKind {
 
 // Порядок детей задан в docs/API.md, §5. Пропущенная позиция хранит nullptr.
 struct Node {
+    ~Node();
+
     NodeKind kind = NodeKind::Program;
     Token token{};  // Пустая lexeme у узлов без опорной лексемы.
     std::vector<std::unique_ptr<Node>> children{};

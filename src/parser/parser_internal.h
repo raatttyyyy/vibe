@@ -23,6 +23,16 @@ private:
     const std::vector<Token>& tokens_;
     DiagnosticSink& diags_;
     std::size_t pos_ = 0;
+    // Считаем только рекурсивно вложенные правила, не длину списков и левых цепочек.
+    static constexpr std::size_t kMaxNesting = 128;
+    std::size_t nesting_ = 0;
+    struct Nesting {
+        explicit Nesting(std::size_t& level) : depth(level) { ++depth; }
+        ~Nesting() { --depth; }
+        std::size_t& depth;
+    };
+    Tree nestingError();
+
     Token missingEnd_{EndOfFile, LiteralKind::None, {}, {}};
 
     const Token& peek(std::size_t ahead = 0) const;

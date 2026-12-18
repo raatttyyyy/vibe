@@ -20,6 +20,8 @@ Tree Parser::parseBlock() {
 }
 
 Tree Parser::parseStmt() {
+    const Nesting level(nesting_);
+    if (nesting_ > kMaxNesting) return nestingError();
     if (at(Delimiter, "{")) return parseBlock();
     if (at(Keyword, "if")) return parseIf();
     if (at(Keyword, "while")) return parseWhile();

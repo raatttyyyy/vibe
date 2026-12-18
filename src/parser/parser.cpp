@@ -70,6 +70,11 @@ Tree Parser::error(std::string_view code, std::string expectation) {
     return nullptr;
 }
 
+Tree Parser::nestingError() {
+    return error("SYN013", "превышен предел рекурсивного разбора, ожидалось не более " +
+                               std::to_string(kMaxNesting) + " уровней вложенности");
+}
+
 Tree Parser::start(NodeKind kind) const {
     auto node = std::make_unique<Node>();
     node->kind = kind;
@@ -177,6 +182,8 @@ Tree Parser::parseTypeVoid() {
 }
 
 Tree Parser::parseType() {
+    const Nesting level(nesting_);
+    if (nesting_ > kMaxNesting) return nestingError();
     if (!startsType()) return error("SYN003", "ожидался тип");
     const bool list = at(Keyword, "list");
     const bool map = at(Keyword, "map");
