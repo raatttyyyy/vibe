@@ -11,6 +11,7 @@ cmake -S . -B build-parser -G "Visual Studio 17 2022" -A x64
 cmake --build build-parser --config Debug
 ctest --test-dir build-parser -C Debug --output-on-failure
 .\build-parser\src\Debug\vibe-parse.exe tests/data/if.vibe
+.\build-parser\src\Debug\vibe-parse.exe --json tests/data/if.vibe
 .\build-parser\src\Debug\vibe-parse.exe tests/data/classic.vibe
 .\build-parser\src\Debug\vibe-parse.exe tests/data/agent.vibe
 .\build-parser\src\Debug\vibe-parse.exe tests/data/syntax_errors.vibe
@@ -18,13 +19,15 @@ ctest --test-dir build-parser -C Debug --output-on-failure
 
 Для одноконфигурационного генератора подойдут команды из [AGENTS.md](../AGENTS.md#сборка-и-тесты) и `build/src/vibe-parse tests/data/classic.vibe`. При первой настройке CMake получает GoogleTest через FetchContent. Чтобы воспользоваться готовыми исходниками, передайте `-DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=<абсолютный путь>`.
 
-[`vibe-parse <файл.vibe>`](../../src/tools/vibe_parse.cpp) читает целую программу. Для проверки одиночной инструкции поместите её в тело `func void main() { … }`. При успехе дерево идёт в stdout, при ошибке сообщения идут в stderr без частичного дерева. Вывод в UTF-8. Коды возврата совпадают с `vibe-lex`.
+[`vibe-parse [--json] <файл.vibe>`](../../src/tools/vibe_parse.cpp) читает целую программу. Для проверки одиночной инструкции поместите её в тело `func void main() { … }`. При успехе дерево идёт в stdout, при ошибке сообщения идут в stderr без частичного дерева. Вывод в UTF-8. Коды возврата совпадают с `vibe-lex`.
 
 | Код | Результат |
 |---|---|
 | 0 | Программа синтаксически верна |
 | 1 | Лексические ошибки либо первая синтаксическая ошибка |
 | 2 | Неверные аргументы или недоступный файл |
+
+С флагом `--json` при успехе CLI пишет в stdout один объект `Program` в UTF-8. Каждый узел содержит `kind`, `token`, `range`, `postfix`, `type`, `symbol` и массив `children` в порядке [API §5](../API.md#5-дерево-разбора-парсер--семантика--генерация). Отсутствующий опорный токен и пропущенные дети представлены значением `null`. Вложенный `token` хранит `type`, `literal`, точную `lexeme` и свой `range`. Диапазон полуоткрытый, `end` указывает за последний символ. Строка `line` и столбец `column` считаются с единицы в символах Unicode, смещение `offset` — с нуля в байтах UTF-8. Значение `postfix` равно `true` только у постфиксных `++` и `--`. Семантические поля `type` и `symbol` узла пока равны `null`. Коды возврата и сообщения в stderr остаются теми же. При ошибке stdout пуст. Пример с экранированием и подстановками есть в [json_literals.vibe](../../tests/data/json_literals.vibe).
 
 Библиотека `vibe_parser` предоставляет [`vibe::parse`](../../src/parser/parser.h) и [`vibe::printAst`](../../src/parser/ast.h). Клиент передаёт один и тот же `DiagnosticSink` лексеру и парсеру.
 
