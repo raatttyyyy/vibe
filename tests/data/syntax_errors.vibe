@@ -1,0 +1,4 @@
+func void main() {
+    a = if : b;
+    int x = ;
+}
