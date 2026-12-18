@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <initializer_list>
 #include <string>
 #include <string_view>
 
@@ -52,6 +53,27 @@ private:
     Tree parseDefEnum();
     Tree parseVarDecl();
     Tree parseTypedName(NodeKind kind);
+
+    // Выражения (§5).
+    Tree parseExpr();
+    Tree parseAssign();
+    Tree parseOr();
+    Tree parseAnd();
+    Tree parseEquality();
+    Tree parseCompare();
+    Tree parseAdd();
+    Tree parseMul();
+    Tree parseUnary();
+    Tree parsePostfix();
+    Tree parseSuffix(Tree base);
+    bool parseArguments(Node& parent);
+    Tree parsePrimary();
+    bool parseFieldValues(Node& literal);
+    bool parseMapEntries(Node& literal);
+
+    using Rule = Tree (Parser::*)();
+    Tree parseLeft(Rule operand, std::initializer_list<std::string_view> ops,
+                   NodeKind kind = NodeKind::Binary);
 };
 
 }  // namespace vibe::parser_detail

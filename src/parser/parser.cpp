@@ -237,8 +237,12 @@ Tree Parser::parseTypedName(NodeKind kind) {
 Tree Parser::parseVarDecl() {
     auto node = parseTypedName(NodeKind::VarDecl);
     if (!node) return nullptr;
-    node->children.push_back(nullptr);
-    return node;
+    if (accept(Operator, "=")) {
+        if (!append(*node, parseAssign())) return nullptr;
+    } else {
+        node->children.push_back(nullptr);
+    }
+    return finish(std::move(node));
 }
 
 }  // namespace parser_detail

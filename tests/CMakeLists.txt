@@ -20,6 +20,7 @@ add_executable(vibe_tests
     lexer/lexer_text_test.cpp
     lexer/token_test.cpp
     parser/ast_test.cpp
+    parser/expressions_test.cpp
     parser/program_test.cpp
 )
 target_link_libraries(vibe_tests PRIVATE vibe_lexer vibe_parser vibe_warnings GTest::gtest_main)
