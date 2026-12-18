@@ -15,6 +15,7 @@ add_library(vibe_parser
     parser/ast.cpp
     parser/expressions.cpp
     parser/parser.cpp
+    parser/statements.cpp
 )
 target_link_libraries(vibe_parser PUBLIC vibe_lexer PRIVATE vibe_warnings)
 

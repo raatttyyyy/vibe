@@ -48,11 +48,27 @@ private:
     bool startsType() const;
     Tree parseTypeVoid();
     Tree parseType();
+    Tree parseDefFunc();
+    Tree parseParams();
+    Tree parseParam();
     Tree parseDefStruct();
     Tree parseField();
     Tree parseDefEnum();
     Tree parseVarDecl();
     Tree parseTypedName(NodeKind kind);
+
+    // Инструкции (§4).
+    Tree parseBlock();
+    Tree parseStmt();
+    Tree parseLabel();
+    Tree parseIf();
+    Tree parseWhile();
+    Tree parseDoWhile();
+    Tree parseFor();
+    Tree parseForInit();
+    Tree parseCondition();
+    Tree parseVariableOrExpression();
+    Tree finishStatement(Tree node);
 
     // Выражения (§5).
     Tree parseExpr();
@@ -72,6 +88,7 @@ private:
     bool parseMapEntries(Node& literal);
 
     using Rule = Tree (Parser::*)();
+    bool parseOptional(Node& parent, Rule rule, std::string_view delimiter);
     Tree parseLeft(Rule operand, std::initializer_list<std::string_view> ops,
                    NodeKind kind = NodeKind::Binary);
 };

@@ -153,6 +153,7 @@ Tree Parser::parseQualifiedName() {
 }
 
 Tree Parser::parseDefinition() {
+    if (at(Keyword, "func")) return parseDefFunc();
     if (at(Keyword, "struct")) return parseDefStruct();
     if (at(Keyword, "enum")) return parseDefEnum();
     if (at(Keyword, "void")) return error("SYN003", "ожидался тип переменной");
@@ -160,9 +161,7 @@ Tree Parser::parseDefinition() {
 }
 
 Tree Parser::parseDeclaration() {
-    auto node = parseVarDecl();
-    if (!node || !expect(Delimiter, ";")) return nullptr;
-    return finish(std::move(node));
+    return finishStatement(parseVarDecl());
 }
 
 bool Parser::startsType() const {
@@ -194,6 +193,32 @@ Tree Parser::parseType() {
     return finish(std::move(type));
 }
 
+Tree Parser::parseDefFunc() {
+    auto node = start(NodeKind::FuncDef);
+    take();  // func
+    if (!append(*node, parseTypeVoid())) return nullptr;
+    if (peek().type != Identifier) return error("SYN002", "ожидалось имя функции");
+    node->token = take();
+    if (!append(*node, parseParams()) || !append(*node, parseBlock())) return nullptr;
+    return finish(std::move(node));
+}
+
+Tree Parser::parseParams() {
+    auto params = start(NodeKind::Params);
+    if (!expect(Delimiter, "(")) return nullptr;
+    if (!at(Delimiter, ")")) {
+        do {
+            if (!append(*params, parseParam())) return nullptr;
+        } while (accept(Operator, ","));
+    }
+    if (!expect(Delimiter, ")")) return nullptr;
+    return finish(std::move(params));
+}
+
+Tree Parser::parseParam() {
+    return parseTypedName(NodeKind::Param);
+}
+
 Tree Parser::parseDefStruct() {
     auto node = start(NodeKind::StructDef);
     take();  // struct
@@ -208,9 +233,7 @@ Tree Parser::parseDefStruct() {
 }
 
 Tree Parser::parseField() {
-    auto node = parseTypedName(NodeKind::Field);
-    if (!node || !expect(Delimiter, ";")) return nullptr;
-    return finish(std::move(node));
+    return finishStatement(parseTypedName(NodeKind::Field));
 }
 
 Tree Parser::parseDefEnum() {
