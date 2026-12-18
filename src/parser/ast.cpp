@@ -45,6 +45,17 @@ std::string_view toString(NodeKind kind) {
         case NodeKind::FieldValue:    return "FieldValue";
         case NodeKind::MapLiteral:    return "MapLiteral";
         case NodeKind::MapEntry:      return "MapEntry";
+        case NodeKind::ModelDef:      return "ModelDef";
+        case NodeKind::ModelProperty: return "ModelProperty";
+        case NodeKind::AgentDef:      return "AgentDef";
+        case NodeKind::AgentProperty: return "AgentProperty";
+        case NodeKind::TaskDef:       return "TaskDef";
+        case NodeKind::Handler:       return "Handler";
+        case NodeKind::Context:       return "Context";
+        case NodeKind::Use:           return "Use";
+        case NodeKind::Hide:          return "Hide";
+        case NodeKind::Attempt:       return "Attempt";
+        case NodeKind::Ensure:        return "Ensure";
         case NodeKind::Spawn:         return "Spawn";
         case NodeKind::Await:         return "Await";
         case NodeKind::Ask:           return "Ask";
@@ -69,7 +80,8 @@ void printLabel(std::ostream& out, const Node& node) {
     // Ключевые слова вроде if и return уже видны в имени узла.
     if (node.token.lexeme.empty()) return;
     if (node.token.type == TokenType::Keyword && node.kind != NodeKind::TypeRef &&
-        node.kind != NodeKind::Literal) {
+        node.kind != NodeKind::Literal && node.kind != NodeKind::AgentProperty &&
+        node.kind != NodeKind::Name) {
         return;
     }
     out << '(';

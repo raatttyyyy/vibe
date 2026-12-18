@@ -18,7 +18,8 @@ enum class NodeKind {
     Block, If, While, DoWhile, For, Break, Continue, Return, Goto, Label, ExprStmt,
     Assign, Binary, Unary, Comma, Call, Index, Member, Name, Literal,
     StructLiteral, FieldValue, MapLiteral, MapEntry,
-    Spawn, Await, Ask, Prompt, Text,
+    ModelDef, ModelProperty, AgentDef, AgentProperty, TaskDef, Handler,
+    Context, Use, Hide, Attempt, Ensure, Spawn, Await, Ask, Prompt, Text,
 };
 
 // Порядок детей задан в docs/API.md, §5. Пропущенная позиция хранит nullptr.

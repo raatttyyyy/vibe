@@ -88,11 +88,24 @@ private:
     bool parseMapEntries(Node& literal);
 
     // Агентные конструкции (§6).
+    Tree parseDefModel();
+    Tree parseModelProperty();
+    Tree parseDefAgent();
+    Tree parseAgentProperty();
+    Tree parseDefTask();
+    Tree parseDefHandler();
+    Tree parseContext();
+    Tree parseUse();
+    Tree parseHide();
+    Tree parseAttempt();
+    Tree parseEnsure();
     Tree parseSpawn();
     Tree parseAsk();
     Tree parsePrompt();
 
     using Rule = Tree (Parser::*)();
+    Tree parseRecord(NodeKind kind, Rule member);
+    Tree parseCallable(NodeKind kind);
     bool parseOptional(Node& parent, Rule rule, std::string_view delimiter);
     Tree parseLeft(Rule operand, std::initializer_list<std::string_view> ops,
                    NodeKind kind = NodeKind::Binary);

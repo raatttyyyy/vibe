@@ -174,6 +174,27 @@ struct Node {
 
 Знак «—» в столбце `token` означает пустую `lexeme`. Дерево хранит копии опорных токенов и не зависит от времени жизни исходного вектора. `printAst(std::ostream&, const Node&)` печатает поддерево, включая `nullptr` на месте каждого отсутствующего потомка (SYN-8).
 
+Агентные определения и инструкции по §6–7 грамматики (А-1…А-9).
+
+| `NodeKind` | `token` | Потомки по порядку |
+|---|---|---|
+| `ModelDef` | имя | `ModelProperty`… |
+| `ModelProperty` | имя свойства | выражение |
+| `AgentDef` | имя | `AgentProperty`… |
+| `AgentProperty` | `model` | имена `Name` основной и запасных моделей |
+| `AgentProperty` | `tools` | выражения аргументов, возможно ни одного |
+| `AgentProperty` | `budget` | один или несколько `Literal` с подвидом `Unit` |
+| `AgentProperty` | `space` | `Name` с ключевым словом `worktree` |
+| `AgentProperty` | `system` | `Literal` со строкой или `Prompt` |
+| `TaskDef` | имя | тип результата, `Params`, `Block` |
+| `Handler` | `on` | `QualifiedName` события, `Params`, `Block` |
+| `Context` | `context` | `Block` |
+| `Use`, `Hide` | слово | выражение |
+| `Attempt` | `attempt` | число попыток (выражение), `Block` |
+| `Ensure` | `ensure` | условие, причина или `nullptr` |
+
+Свойства и их значения сохраняются в исходном порядке, в том числе повторяющиеся. Пустой список параметров представлен узлом `Params` без потомков.
+
 Агентные выражения по §6–7 грамматики (А-2, А-3, А-6).
 
 | `NodeKind` | `token` | Потомки по порядку |

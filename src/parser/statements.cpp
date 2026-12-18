@@ -25,6 +25,11 @@ Tree Parser::parseStmt() {
     if (at(Keyword, "while")) return parseWhile();
     if (at(Keyword, "do")) return parseDoWhile();
     if (at(Keyword, "for")) return parseFor();
+    if (at(Keyword, "context")) return parseContext();
+    if (at(Keyword, "use")) return parseUse();
+    if (at(Keyword, "hide")) return parseHide();
+    if (at(Keyword, "attempt")) return parseAttempt();
+    if (at(Keyword, "ensure")) return parseEnsure();
     if (at(Keyword, "break")) return finishStatement(takeNode(NodeKind::Break));
     if (at(Keyword, "continue")) return finishStatement(takeNode(NodeKind::Continue));
     if (at(Keyword, "return")) {

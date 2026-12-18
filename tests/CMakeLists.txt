@@ -20,6 +20,7 @@ add_executable(vibe_tests
     lexer/lexer_text_test.cpp
     lexer/token_test.cpp
     parser/agent_expressions_test.cpp
+    parser/agents_test.cpp
     parser/ast_test.cpp
     parser/expressions_test.cpp
     parser/program_test.cpp
@@ -66,6 +67,7 @@ function(add_parse_test name status)
 endfunction()
 
 add_parse_test(ClassicProgram 0 classic.vibe)
+add_parse_test(AgentProgram 0 agent.vibe)
 add_parse_test(BoardIf 0 if.vibe)
 add_parse_test(FirstSyntaxError 1 syntax_errors.vibe)
 add_parse_test(LexicalErrors 1 lexical_errors.vibe)

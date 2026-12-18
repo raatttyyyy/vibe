@@ -23,6 +23,106 @@ PromptPart promptPart(const Token& token) {
 
 }  // namespace
 
+Tree Parser::parseDefModel() {
+    return parseRecord(NodeKind::ModelDef, &Parser::parseModelProperty);
+}
+
+Tree Parser::parseModelProperty() {
+    auto property = takeIdentifier(NodeKind::ModelProperty);
+    if (!property || !expect(Delimiter, ":") || !append(*property, parseAssign())) return nullptr;
+    return finishStatement(std::move(property));
+}
+
+Tree Parser::parseDefAgent() {
+    return parseRecord(NodeKind::AgentDef, &Parser::parseAgentProperty);
+}
+
+Tree Parser::parseAgentProperty() {
+    if (!at(Keyword, "model") && !at(Keyword, "tools") && !at(Keyword, "budget") &&
+        !at(Keyword, "space") && !at(Keyword, "system")) {
+        return error("SYN009", "ожидалось свойство 'model', 'tools', 'budget', 'space' или 'system'");
+    }
+    auto property = takeNode(NodeKind::AgentProperty);
+    if (!expect(Delimiter, ":")) return nullptr;
+    const auto& key = property->token.lexeme;
+    if (key == "model") {
+        do {
+            if (!append(*property, takeIdentifier(NodeKind::Name))) return nullptr;
+        } while (accept(Keyword, "else"));
+    } else if (key == "tools") {
+        if (!expect(Delimiter, "(")) return nullptr;
+        if (!at(Delimiter, ")") && !parseArguments(*property)) return nullptr;
+        if (!expect(Delimiter, ")")) return nullptr;
+    } else if (key == "budget") {
+        do {
+            if (peek().type != Literal || peek().literal != LiteralKind::Unit) {
+                return error("SYN010", "ожидалось число с единицей бюджета");
+            }
+            property->children.push_back(takeNode(NodeKind::Literal));
+        } while (accept(Operator, ","));
+    } else if (key == "space") {
+        if (!at(Keyword, "worktree")) return error("SYN001", "ожидалось 'worktree'");
+        property->children.push_back(takeNode(NodeKind::Name));
+    } else {
+        if (peek().type == Literal && peek().literal == LiteralKind::String) {
+            property->children.push_back(takeNode(NodeKind::Literal));
+        } else if (peek().type == Literal && peek().literal == LiteralKind::Prompt) {
+            if (!append(*property, parsePrompt())) return nullptr;
+        } else {
+            return error("SYN011", "ожидалась строка или промпт");
+        }
+    }
+    return finishStatement(std::move(property));
+}
+
+Tree Parser::parseDefTask() {
+    return parseCallable(NodeKind::TaskDef);
+}
+
+Tree Parser::parseDefHandler() {
+    auto node = takeNode(NodeKind::Handler);
+    if (!append(*node, parseQualifiedName()) || !append(*node, parseParams()) ||
+        !append(*node, parseBlock())) {
+        return nullptr;
+    }
+    return finish(std::move(node));
+}
+
+Tree Parser::parseContext() {
+    auto node = takeNode(NodeKind::Context);
+    if (!append(*node, parseBlock())) return nullptr;
+    return finish(std::move(node));
+}
+
+Tree Parser::parseUse() {
+    auto node = takeNode(NodeKind::Use);
+    if (!append(*node, parseExpr())) return nullptr;
+    return finishStatement(std::move(node));
+}
+
+Tree Parser::parseHide() {
+    auto node = takeNode(NodeKind::Hide);
+    if (!append(*node, parseExpr())) return nullptr;
+    return finishStatement(std::move(node));
+}
+
+Tree Parser::parseAttempt() {
+    auto node = takeNode(NodeKind::Attempt);
+    if (!append(*node, parseCondition()) || !append(*node, parseBlock())) return nullptr;
+    return finish(std::move(node));
+}
+
+Tree Parser::parseEnsure() {
+    auto node = takeNode(NodeKind::Ensure);
+    if (!append(*node, parseAssign())) return nullptr;
+    if (accept(Delimiter, ":")) {
+        if (!append(*node, parseAssign())) return nullptr;
+    } else {
+        node->children.push_back(nullptr);
+    }
+    return finishStatement(std::move(node));
+}
+
 Tree Parser::parseSpawn() {
     auto node = takeNode(NodeKind::Spawn);
     if (!append(*node, takeIdentifier(NodeKind::Name)) || !expect(Delimiter, "(")) return nullptr;

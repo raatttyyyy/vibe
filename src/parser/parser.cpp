@@ -151,6 +151,10 @@ Tree Parser::parseDefinition() {
     if (at(Keyword, "func")) return parseDefFunc();
     if (at(Keyword, "struct")) return parseDefStruct();
     if (at(Keyword, "enum")) return parseDefEnum();
+    if (at(Keyword, "model")) return parseDefModel();
+    if (at(Keyword, "agent")) return parseDefAgent();
+    if (at(Keyword, "task")) return parseDefTask();
+    if (at(Keyword, "on")) return parseDefHandler();
     if (at(Keyword, "void")) return error("SYN003", "ожидался тип переменной");
     return error("SYN005", "ожидалось определение или объявление");
 }
@@ -189,10 +193,14 @@ Tree Parser::parseType() {
 }
 
 Tree Parser::parseDefFunc() {
-    auto node = start(NodeKind::FuncDef);
-    take();  // func
+    return parseCallable(NodeKind::FuncDef);
+}
+
+Tree Parser::parseCallable(NodeKind kind) {
+    auto node = start(kind);
+    take();  // func или task
     if (!append(*node, parseTypeVoid())) return nullptr;
-    if (peek().type != Identifier) return error("SYN002", "ожидалось имя функции");
+    if (peek().type != Identifier) return error("SYN002", "ожидался идентификатор");
     node->token = take();
     if (!append(*node, parseParams()) || !append(*node, parseBlock())) return nullptr;
     return finish(std::move(node));
@@ -215,13 +223,17 @@ Tree Parser::parseParam() {
 }
 
 Tree Parser::parseDefStruct() {
-    auto node = start(NodeKind::StructDef);
-    take();  // struct
-    if (peek().type != Identifier) return error("SYN002", "ожидалось имя структуры");
+    return parseRecord(NodeKind::StructDef, &Parser::parseField);
+}
+
+Tree Parser::parseRecord(NodeKind kind, Rule member) {
+    auto node = start(kind);
+    take();  // struct, model или agent
+    if (peek().type != Identifier) return error("SYN002", "ожидался идентификатор");
     node->token = take();
     if (!expect(Delimiter, "{")) return nullptr;
     while (!at(Delimiter, "}") && peek().type != EndOfFile) {
-        if (!append(*node, parseField())) return nullptr;
+        if (!append(*node, (this->*member)())) return nullptr;
     }
     if (!expect(Delimiter, "}")) return nullptr;
     return finish(std::move(node));
