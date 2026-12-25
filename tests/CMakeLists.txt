@@ -19,8 +19,15 @@ add_executable(vibe_tests
     lexer/lexer_test.cpp
     lexer/lexer_text_test.cpp
     lexer/token_test.cpp
+    parser/agent_expressions_test.cpp
+    parser/agents_test.cpp
+    parser/ast_test.cpp
+    parser/depth_test.cpp
+    parser/expressions_test.cpp
+    parser/program_test.cpp
+    parser/statements_test.cpp
 )
-target_link_libraries(vibe_tests PRIVATE vibe_lexer vibe_warnings GTest::gtest_main)
+target_link_libraries(vibe_tests PRIVATE vibe_lexer vibe_parser vibe_warnings GTest::gtest_main)
 
 include(GoogleTest)
 gtest_discover_tests(vibe_tests)
@@ -49,3 +56,28 @@ add_test(NAME VibeLex.MissingArgument COMMAND vibe-lex)
 set_tests_properties(VibeLex.MissingArgument PROPERTIES WILL_FAIL TRUE)
 add_test(NAME VibeLex.MissingFile COMMAND vibe-lex ${VIBE_TEST_DATA}/no_such_file.vibe)
 set_tests_properties(VibeLex.MissingFile PROPERTIES WILL_FAIL TRUE)
+
+function(add_parse_test name status)
+    set(input)
+    if(ARGC GREATER 2)
+        set(input "-DINPUT=${VIBE_TEST_DATA}/${ARGV2}")
+    endif()
+    add_test(NAME VibeParse.${name}
+        COMMAND ${CMAKE_COMMAND} "-DTOOL=$<TARGET_FILE:vibe-parse>" "-DCASE=${name}"
+                "-DEXPECTED_STATUS=${status}" ${input} -P ${CMAKE_CURRENT_SOURCE_DIR}/parser/check_cli.cmake)
+endfunction()
+
+add_parse_test(ClassicProgram 0 classic.vibe)
+add_parse_test(AgentProgram 0 agent.vibe)
+add_parse_test(BoardIf 0 if.vibe)
+add_parse_test(FirstSyntaxError 1 syntax_errors.vibe)
+add_parse_test(LexicalErrors 1 lexical_errors.vibe)
+add_parse_test(MissingArgument 2)
+add_parse_test(MissingFile 2 no_such_file.vibe)
+add_parse_test(JsonBoardIf 0 if.vibe)
+add_parse_test(JsonAgent 0 agent.vibe)
+add_parse_test(JsonLiterals 0 json_literals.vibe)
+add_parse_test(JsonLexicalErrors 1 lexical_errors.vibe)
+add_parse_test(JsonMissingFile 2 no_such_file.vibe)
+add_parse_test(JsonFirstSyntaxError 1 syntax_errors.vibe)
+add_parse_test(JsonMissingArgument 2)

@@ -1,0 +1,3 @@
+string quote = "Я \"Vibe\" \\";
+string prompt = `строка
+${i++} ${++i}`;
